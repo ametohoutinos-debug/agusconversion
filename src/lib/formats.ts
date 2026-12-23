@@ -203,12 +203,22 @@ export function detect(buffer: Buffer, filename: string): Detection {
 export function outputsFor(kind: Kind): OutputOption[] {
   switch (kind) {
     case "word":
-      return [{ ext: "pdf", label: "PDF — document imprimable", via: "LibreOffice" }];
+      return [
+        { ext: "pdf", label: "PDF — document imprimable", via: "LibreOffice" },
+        { ext: "pptx", label: "PowerPoint — une page = une diapositive (image)", via: "LibreOffice + PptxGenJS" },
+        { ext: "xlsx", label: "Excel — tableau reconstruit", via: "LibreOffice + Poppler" },
+      ];
     case "slides":
-      return [{ ext: "pdf", label: "PDF — diapositives mises en page", via: "LibreOffice" }];
+      return [
+        { ext: "pdf", label: "PDF — diapositives mises en page", via: "LibreOffice" },
+        { ext: "docx", label: "Word — texte des diapositives", via: "LibreOffice + Poppler" },
+        { ext: "xlsx", label: "Excel — tableau reconstruit", via: "LibreOffice + Poppler" },
+      ];
     case "sheet":
       return [
         { ext: "pdf", label: "PDF — tableau imprimable", via: "LibreOffice / pdf-lib" },
+        { ext: "docx", label: "Word — texte du tableau", via: "LibreOffice + Poppler" },
+        { ext: "pptx", label: "PowerPoint — une page = une diapositive (image)", via: "LibreOffice + Poppler" },
         { ext: "csv", label: "CSV — valeurs séparées par des virgules", via: "SheetJS" },
         { ext: "xlsx", label: "XLSX — classeur Excel", via: "SheetJS" },
       ];

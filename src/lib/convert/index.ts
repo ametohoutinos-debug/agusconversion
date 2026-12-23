@@ -62,13 +62,22 @@ export async function convert(
 
   switch (detection.kind) {
     case "word":
-    case "slides":
-      return { output: out(await officeToPdf(buffer, detection.ext), "pdf"), detection };
+    case "slides": {
+      // Word et PowerPoint passent d'abord par un PDF, puis vers le format demandé.
+      const pdf = (await officeToPdf(buffer, detection.ext)) as Buffer;
+      if (target === "docx") return { output: out(await pdfToDocx(pdf), "docx"), detection };
+      if (target === "pptx") return { output: out(await pdfToPptx(pdf, base), "pptx"), detection };
+      if (target === "xlsx") return { output: out(await pdfToXlsx(pdf), "xlsx"), detection };
+      return { output: out(pdf, "pdf"), detection };
+    }
 
     case "sheet": {
       if (target === "csv") return { output: out(sheetToCsv(buffer, detection.ext), "csv"), detection };
       if (target === "xlsx") return { output: out(sheetToXlsx(buffer, detection.ext), "xlsx"), detection };
-      return { output: out(await sheetToPdf(buffer, detection.ext, base), "pdf"), detection };
+      const pdf = (await sheetToPdf(buffer, detection.ext, base)) as Buffer;
+      if (target === "docx") return { output: out(await pdfToDocx(pdf), "docx"), detection };
+      if (target === "pptx") return { output: out(await pdfToPptx(pdf, base), "pptx"), detection };
+      return { output: out(pdf, "pdf"), detection };
     }
 
     case "image": {

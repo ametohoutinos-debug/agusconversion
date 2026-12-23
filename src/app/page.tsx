@@ -39,6 +39,14 @@ const prettySize = (n: number) =>
       ? `${(n / 1024).toFixed(1)} Ko`
       : `${(n / 1048576).toFixed(2)} Mo`;
 
+const NOMS: Record<string, string> = {
+  doc: "Word", docx: "Word", odt: "Word", rtf: "Word",
+  ppt: "PowerPoint", pptx: "PowerPoint", odp: "PowerPoint",
+  xls: "Excel", xlsx: "Excel", ods: "Excel",
+  pdf: "PDF",
+};
+const nom = (e = "") => NOMS[e.toLowerCase()] ?? e.toUpperCase();
+
 const stampFor = (s: Status) =>
   ({
     inspection: "Analyse…",
@@ -53,6 +61,7 @@ export default function HomePage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [zipBusy, setZipBusy] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   const [installEvt, setInstallEvt] = useState<Event | null>(null);
   const [globalError, setGlobalError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -535,19 +544,19 @@ export default function HomePage() {
                           })
                         }
                         className={`rule-row flex w-full items-center gap-3 px-3 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-fluo ${
-                          on ? "bg-fluo text-ink" : "hover:bg-paper-2"
+                          on ? "bg-fluo text-white" : "hover:bg-paper-2"
                         }`}
                       >
-                        <span className={`font-mono text-[13px] font-semibold uppercase ${on ? "text-ink" : "text-ink"}`}>
+                        <span className={`font-mono text-[13px] font-semibold uppercase ${on ? "text-white" : "text-ink"}`}>
                           {f.ext}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[13px]">{f.label}</span>
-                          <span className={`block font-mono text-[9px] uppercase tracking-[0.14em] ${on ? "text-ink/70" : "text-mute"}`}>
+                          <span className={`block font-mono text-[9px] uppercase tracking-[0.14em] ${on ? "text-white/80" : "text-mute"}`}>
                             via {f.via}
                           </span>
                         </span>
-                        <span aria-hidden className={`font-mono text-sm ${on ? "text-ink" : "text-mute"}`}>
+                        <span aria-hidden className={`font-mono text-sm ${on ? "text-white" : "text-mute"}`}>
                           {on ? "●" : "○"}
                         </span>
                       </button>
@@ -576,10 +585,33 @@ export default function HomePage() {
                   </div>
                 )}
 
+                {choosing && (
+                  <div role="dialog" aria-modal="true" aria-label="Choisir la conversion" className="fixed inset-0 z-[70] flex items-end justify-center bg-ink/60 p-4 sm:items-center" onClick={() => setChoosing(false)}>
+                    <div className="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-3xl bg-paper p-5" onClick={(e) => e.stopPropagation()}>
+                      <p className="mb-4 text-lg font-bold">Convertir en quoi ?</p>
+                      {(active.formats ?? []).map((f) => (
+                        <button
+                          key={f.ext}
+                          className="mb-2 block w-full bg-paper-2 px-4 py-4 text-left font-bold hover:bg-fluo hover:text-white"
+                          onClick={() => {
+                            setChoosing(false);
+                            update(active.id, { target: f.ext });
+                            convertItem({ ...active, target: f.ext });
+                          }}
+                        >
+                          {nom(active.entree)} → {nom(f.ext)}
+                          <span className="block text-xs font-normal opacity-70">{f.label}</span>
+                        </button>
+                      ))}
+                      <button className="mt-2 w-full py-3 text-sm underline" onClick={() => setChoosing(false)}>Annuler</button>
+                    </div>
+                  </div>
+                )}
+
                 <div className="mt-5 flex flex-wrap items-center gap-3">
                   {active.status !== "fait" ? (
                     <button
-                      onClick={() => convertItem(active)}
+                      onClick={() => setChoosing(true)}
                       disabled={!active.target || active.status === "conversion" || active.status === "inspection"}
                       className="border-2 border-ink bg-ink px-6 py-3 font-sans text-sm font-bold uppercase tracking-[0.06em] text-paper shadow-[6px_6px_0_var(--color-fluo)] transition hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0_var(--color-fluo)] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
                     >
@@ -588,7 +620,7 @@ export default function HomePage() {
                   ) : (
                     <button
                       onClick={() => active.result && download(active.result)}
-                      className="border-2 border-ink bg-fluo px-6 py-3 font-sans text-sm font-bold uppercase tracking-[0.06em] text-ink shadow-[6px_6px_0_var(--color-ink)] transition hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0_var(--color-ink)]"
+                      className="border-2 border-ink bg-fluo px-6 py-3 font-sans text-sm font-bold uppercase tracking-[0.06em] text-white shadow-[6px_6px_0_var(--color-ink)] transition hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0_var(--color-ink)]"
                     >
                       Télécharger
                     </button>
