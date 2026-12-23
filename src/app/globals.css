@@ -142,3 +142,22 @@ body::after {
 }
 
 button { border-radius: 14px; }
+
+/* Photo en arrière-plan, sous un voile clair pour garder le texte lisible */
+.fond {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgb(245 247 255 / 0.72), rgb(245 247 255 / 0.72)),
+    url("/images/fond.jpg") center top / cover no-repeat;
+}
+body { background-color: transparent; }
+html { background-color: var(--color-paper); }
+@media (min-width: 900px) {
+  .fond {
+    background:
+      linear-gradient(90deg, rgb(245 247 255) calc(100% - 56.25vh), rgb(245 247 255 / 0.2) calc(100% - 36vh)),
+      url("/images/fond.jpg") right top / auto 100% no-repeat;
+  }
+}

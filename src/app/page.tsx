@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /* ------------------------------------------------------------------
-   AGUSCONVERSION — comptoir de reprographie numérique.
+   AUGUSCONVERSION — comptoir de reprographie numérique.
    Glisser-déposer → détection réelle → formats proposés → conversion.
 ------------------------------------------------------------------ */
 
@@ -27,6 +27,7 @@ interface Item {
   formats?: FormatOption[];
   target?: string;
   error?: string;
+  voulu?: string;
   result?: { blob: Blob; ext: string; name: string };
 }
 
@@ -47,6 +48,18 @@ const NOMS: Record<string, string> = {
 };
 const nom = (e = "") => NOMS[e.toLowerCase()] ?? e.toUpperCase();
 
+const OUTILS = [
+  { de: "Word", vers: "PDF", ext: "pdf", accept: ".doc,.docx,.odt,.rtf" },
+  { de: "PDF", vers: "Word", ext: "docx", accept: ".pdf" },
+  { de: "Word", vers: "PowerPoint", ext: "pptx", accept: ".doc,.docx,.odt,.rtf" },
+  { de: "PowerPoint", vers: "PDF", ext: "pdf", accept: ".ppt,.pptx,.odp" },
+  { de: "PDF", vers: "PowerPoint", ext: "pptx", accept: ".pdf" },
+  { de: "Excel", vers: "PDF", ext: "pdf", accept: ".xls,.xlsx,.ods,.csv" },
+  { de: "PDF", vers: "Excel", ext: "xlsx", accept: ".pdf" },
+  { de: "Image", vers: "PDF", ext: "pdf", accept: "image/*" },
+  { de: "PDF", vers: "JPG", ext: "jpg", accept: ".pdf" },
+];
+
 const stampFor = (s: Status) =>
   ({
     inspection: "Analyse…",
@@ -65,6 +78,14 @@ export default function HomePage() {
   const [installEvt, setInstallEvt] = useState<Event | null>(null);
   const [globalError, setGlobalError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const voulu = useRef<string | undefined>(undefined);
+
+  const ouvrir = (ext?: string, accept = "") => {
+    voulu.current = ext;
+    if (!inputRef.current) return;
+    inputRef.current.accept = accept;
+    inputRef.current.click();
+  };
 
 
   useEffect(() => {
@@ -94,7 +115,9 @@ export default function HomePage() {
           entree: data.entree,
           typeLabel: `${data.type} · ${data.label}`,
           formats: data.formats,
-          target: data.formats?.[0]?.ext,
+          target:
+            data.formats?.find((f: FormatOption) => f.ext === item.voulu)?.ext ??
+            data.formats?.[0]?.ext,
         });
       } catch (e) {
         update(item.id, { status: "erreur", error: (e as Error).message });
@@ -125,9 +148,11 @@ export default function HomePage() {
           size: file.size,
           status: "inspection",
           progress: 0,
+          voulu: voulu.current,
         };
         fresh.push(item);
       }
+      voulu.current = undefined;
       if (fresh.length === 0) return;
       setItems((prev) => [...prev, ...fresh]);
       setSelected((s) => s ?? fresh[0].id);
@@ -224,7 +249,7 @@ export default function HomePage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `agusconversion-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "")}.zip`;
+      a.download = `augusconversion-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "")}.zip`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -243,11 +268,12 @@ export default function HomePage() {
 
   return (
     <div className="min-h-dvh">
+      <div aria-hidden className="fond" />
       {/* ---------------------------- BANDEAU --------------------------- */}
       <header className="sticky top-0 z-40 border-b-2 border-ink bg-ink text-paper">
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
           <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-paper">
-            AgusConversion
+            AugusConversion
           </span>
           <div className="flex items-center gap-3">
             <span className="hidden font-mono text-[11px] uppercase tracking-[0.18em] text-paper/60 sm:inline">
@@ -293,13 +319,6 @@ export default function HomePage() {
 
       {/* ----------------------------- HÉRO ----------------------------- */}
       <section className="relative overflow-hidden border-b-2 border-ink">
-        <img
-          src="images/paper.jpg"
-          alt=""
-          aria-hidden
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70 saturate-150 contrast-110 mix-blend-multiply"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-paper via-paper/90 to-paper/45" />
         <div className="relative mx-auto max-w-[1400px] px-4 pb-10 pt-14 sm:px-6 sm:pt-20">
           <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-ink-2">
             Comptoir ouvert · 50&nbsp;Mo maximum · purge après 1&nbsp;heure
@@ -344,7 +363,21 @@ export default function HomePage() {
           </p>
         )}
 
-        <div className="grid border-2 border-ink lg:grid-cols-12">
+        <h2 className="mb-4 text-2xl font-bold">Choisissez un outil</h2>
+        <div className="mb-10 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {OUTILS.map((o) => (
+            <button
+              key={`${o.de}-${o.vers}`}
+              onClick={() => ouvrir(o.ext, o.accept)}
+              className="border border-ink/20 bg-white/95 p-4 text-left transition hover:border-fluo hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-fluo"
+            >
+              <span className="block text-base font-bold sm:text-lg">{o.de} → {o.vers}</span>
+              <span className="mt-1 block text-xs text-mute">Choisir un fichier</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="grid border-2 border-ink bg-paper/95 lg:grid-cols-12">
           {/* -------- colonne gauche : prise + file d'attente -------- */}
           <div className="border-b-2 border-ink lg:col-span-7 lg:border-b-0 lg:border-r-2">
             <div className="flex items-baseline justify-between border-b border-ink/25 px-5 py-3">
@@ -364,6 +397,7 @@ export default function HomePage() {
                 onDrop={(e) => {
                   e.preventDefault();
                   setDragging(false);
+                  voulu.current = undefined;
                   if (e.dataTransfer.files?.length) addFiles(e.dataTransfer.files);
                 }}
                 className={`clip-docket relative flex flex-col items-center justify-center gap-3 border-2 border-dashed px-5 py-9 text-center transition ${
@@ -388,7 +422,7 @@ export default function HomePage() {
                   ou plusieurs à la fois · résultat en ZIP
                 </p>
                 <button
-                  onClick={() => inputRef.current?.click()}
+                  onClick={() => ouvrir()}
                   className="mt-1 border-2 border-ink bg-paper px-5 py-2.5 font-mono text-[12px] uppercase tracking-[0.16em] transition hover:bg-ink hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fluo"
                 >
                   Choisir un fichier
@@ -669,7 +703,7 @@ export default function HomePage() {
           </div>
         </div>
         <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.16em] text-mute">
-          AgusConversion — reprographie numérique · fichiers supprimés après 60 minutes
+          AugusConversion — reprographie numérique · fichiers supprimés après 60 minutes
         </p>
       </footer>
     </div>

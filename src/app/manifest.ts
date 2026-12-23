@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "AgusConversion",
-    short_name: "AgusConversion",
+    name: "AugusConversion",
+    short_name: "AugusConversion",
     description:
       "Convertissez vos documents, images, tableurs, audios et vidéos — glisser-déposer, formats proposés au cas par cas, résultat en téléchargement.",
     lang: "fr",

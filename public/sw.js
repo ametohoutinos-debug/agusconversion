@@ -1,8 +1,8 @@
-/* Service worker — AgusConversion.
+/* Service worker — AugusConversion.
    Stratégie : navigations en réseau d'abord (repli sur le cache),
    assets statiques en cache d'abord, API toujours en direct. */
 
-const CACHE = "agusconversion-v2";
+const CACHE = "augusconversion-v3";
 const STATIC = ["/", "/icon.svg"];
 
 self.addEventListener("install", (event) => {

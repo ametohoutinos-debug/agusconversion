@@ -17,14 +17,14 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AgusConversion — reprographie numérique",
+  title: "AugusConversion — reprographie numérique",
   description:
     "Déposez un fichier, choisissez le format de sortie, récupérez le résultat. Word, PowerPoint, Excel, images, texte et audio en vidéo convertis côté serveur.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "AgusConversion",
+    title: "AugusConversion",
   },
   icons: {
     icon: [
@@ -47,7 +47,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr" className={`${display.variable} ${mono.variable}`}>
-      <body className="min-h-dvh bg-paper text-ink font-sans antialiased">
+      <body className="min-h-dvh text-ink font-sans antialiased">
         {children}
         <RegisterSW />
       </body>
