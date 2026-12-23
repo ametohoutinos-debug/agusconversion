@@ -6,13 +6,13 @@
 ------------------------------------------------------------------ */
 
 @theme {
-  --color-paper: #f4efe5;
-  --color-paper-2: #eae2d4;
-  --color-paper-3: #ded4c3;
-  --color-ink: #16130f;
-  --color-ink-2: #3a342c;
-  --color-mute: #6e665b;
-  --color-fluo: #ff4d1c;
+  --color-paper: #f5f7ff;
+  --color-paper-2: #e8edfb;
+  --color-paper-3: #d8e0f5;
+  --color-ink: #111a3a;
+  --color-ink-2: #2d3759;
+  --color-mute: #5b6485;
+  --color-fluo: #2f5bea;
 
   --font-sans: var(--gf-display), "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--gf-mono), ui-monospace, "SFMono-Regular", monospace;
@@ -36,7 +36,7 @@ body::after {
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.42;
+  opacity: 0;
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.55'/></svg>");
 }
@@ -140,3 +140,5 @@ body::after {
     scroll-behavior: auto !important;
   }
 }
+
+button { border-radius: 14px; }
