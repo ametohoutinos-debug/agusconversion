@@ -60,6 +60,15 @@ const OUTILS = [
   { de: "PDF", vers: "JPG", ext: "jpg", accept: ".pdf" },
 ];
 
+const AUTRES = [
+  ["fusionner", "Fusionner PDF"], ["diviser", "Diviser PDF"], ["compresser", "Compresser PDF"],
+  ["ocr", "OCR PDF"], ["signer", "Signer PDF"], ["texte", "Ajouter du texte"],
+  ["filigrane", "Filigrane"], ["pivoter", "Pivoter PDF"], ["numeroter", "Numéroter les pages"],
+  ["extraire", "Extraire des pages"], ["supprimer", "Supprimer des pages"], ["organiser", "Réorganiser PDF"],
+  ["recadrer", "Recadrer PDF"], ["comparer", "Comparer PDF"], ["proteger", "Protéger PDF"],
+  ["deverrouiller", "Déverrouiller PDF"],
+];
+
 const stampFor = (s: Status) =>
   ({
     inspection: "Analyse…",
@@ -268,16 +277,16 @@ export default function HomePage() {
 
   return (
     <div className="min-h-dvh">
-      <div aria-hidden className="fond" />
+      
       {/* ---------------------------- BANDEAU --------------------------- */}
-      <header className="sticky top-0 z-40 border-b-2 border-ink bg-ink text-paper">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
-          <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-paper">
+      <header className="sticky top-0 z-40 bg-ink text-white">
+        <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <span className="text-lg font-bold">
             AugusConversion
           </span>
           <div className="flex items-center gap-3">
-            <span className="hidden font-mono text-[11px] uppercase tracking-[0.18em] text-paper/60 sm:inline">
-              Reprographie numérique
+            <span className="hidden text-sm text-white/70 sm:inline">
+              Convertisseur de fichiers
             </span>
             {installEvt && (
               <button
@@ -285,108 +294,69 @@ export default function HomePage() {
                   (installEvt as unknown as { prompt: () => void }).prompt();
                   setInstallEvt(null);
                 }}
-                className="border border-fluo px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-fluo transition hover:bg-fluo hover:text-ink"
+                className="bg-fluo px-4 py-2 text-sm font-semibold text-white"
               >
                 Installer
               </button>
             )}
           </div>
         </div>
-        <div className="overflow-hidden border-t border-paper/20 bg-fluo py-1 text-ink">
-          <div className="marquee-track flex w-max whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.2em]">
-            {[0, 1].map((k) => (
-              <span key={k} className="flex">
-                {[
-                  "Word ⇄ PDF",
-                  "PowerPoint ⇄ PDF",
-                  "Excel ⇄ PDF",
-                  "Images ⇄ PDF",
-                  "JPG ⇄ PNG ⇄ WebP",
-                  "Texte et HTML → PDF",
-                  "PDF → DOCX / PPTX / XLSX",
-                  "MP3 ⇄ WAV ⇄ OGG",
-                  "MP4 → WebM / MP3",
-                ].map((t) => (
-                  <span key={t} className="px-5">
-                    {t} <span className="text-ink/45">◆</span>
-                  </span>
-                ))}
-              </span>
-            ))}
-          </div>
-        </div>
       </header>
 
-      {/* ----------------------------- HÉRO ----------------------------- */}
-      <section className="relative overflow-hidden border-b-2 border-ink">
-        <div className="relative mx-auto max-w-[1400px] px-4 pb-10 pt-14 sm:px-6 sm:pt-20">
-          <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-ink-2">
-            Comptoir ouvert · 50&nbsp;Mo maximum · purge après 1&nbsp;heure
-          </p>
-          <h1 className="mt-5 font-sans text-[clamp(2.9rem,11vw,8.5rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.035em]">
-            <span className="block">Déposez.</span>
-            <span className="block">Choisissez.</span>
-            <span className="misreg block">Récupérez.</span>
-          </h1>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 sm:items-end">
-            <p className="max-w-[46ch] text-[15px] leading-relaxed text-ink-2 sm:text-base">
-              Le fichier entre, le format demandé sort. Les formats proposés dépendent du{" "}
-              <em className="not-italic underline decoration-fluo decoration-2 underline-offset-4">
-                type réellement détecté
-              </em>{" "}
-              dans vos octets — pas du nom que vous lui avez donné.
-            </p>
-            <dl className="grid grid-cols-3 gap-3 border-t-2 border-ink pt-3 font-mono text-ink">
-              {[
-                ["50 Mo", "par fichier"],
-                ["30", "conv. / 10 min"],
-                ["60 min", "conservation"],
-              ].map(([n, l]) => (
-                <div key={l}>
-                  <dt className="text-[clamp(1.1rem,3.2vw,1.6rem)] font-semibold tabular-nums">{n}</dt>
-                  <dd className="text-[10px] uppercase tracking-[0.14em] text-mute">{l}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
+      {/* ----------------------------- TITRE ----------------------------- */}
+      <section className="px-4 py-12 text-center">
+        <h1 className="mx-auto max-w-[22ch] text-3xl font-extrabold leading-tight sm:text-5xl">
+          Tous vos outils de fichiers au même endroit
+        </h1>
+        <p className="mx-auto mt-4 max-w-[52ch] text-mute">
+          Convertissez, fusionnez, compressez et signez vos documents. 50 Mo maximum par fichier.
+        </p>
       </section>
 
       {/* --------------------------- BORDEREAU -------------------------- */}
-      <main id="comptoir" className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6">
+      <main id="comptoir" className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">
         {globalError && (
           <p
             role="alert"
-            className="mb-5 border-l-4 border-fluo bg-fluo/10 px-4 py-3 font-mono text-[12px] text-ink"
+            className="mb-5 border-l-4 border-fluo bg-fluo/10 px-4 py-3 text-[12px] text-ink"
           >
             {globalError}
           </p>
         )}
 
-        <h2 className="mb-4 text-2xl font-bold">Choisissez un outil</h2>
-        <div className="mb-10 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <h2 className="mb-4 text-2xl font-bold">Tous les outils</h2>
+        <div className="mb-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {OUTILS.map((o) => (
             <button
               key={`${o.de}-${o.vers}`}
               onClick={() => ouvrir(o.ext, o.accept)}
-              className="border border-ink/20 bg-white/95 p-4 text-left transition hover:border-fluo hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-fluo"
+              className="border border-ink/10 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-fluo hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-fluo"
             >
+              <span aria-hidden className="mb-3 block h-1.5 w-9 rounded-full bg-fluo" />
               <span className="block text-base font-bold sm:text-lg">{o.de} → {o.vers}</span>
               <span className="mt-1 block text-xs text-mute">Choisir un fichier</span>
             </button>
           ))}
+          {AUTRES.map(([id, titre]) => (
+            <a
+              key={id}
+              href={`/outils?o=${id}`}
+              className="rounded-2xl border border-ink/10 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-fluo hover:shadow-lg"
+            >
+              <span aria-hidden className="mb-3 block h-1.5 w-9 rounded-full bg-ink" />
+              <span className="block text-base font-bold sm:text-lg">{titre}</span>
+              <span className="mt-1 block text-xs text-mute">Ouvrir l’outil</span>
+            </a>
+          ))}
         </div>
 
-        <a href="/outils" className="mb-10 block border-2 border-ink bg-ink p-4 text-lg font-bold text-paper">
-          Tous les outils PDF : fusionner, compresser, diviser, protéger…
-        </a>
 
-        <div className="grid border-2 border-ink bg-paper/95 lg:grid-cols-12">
+        <div className="grid overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm lg:grid-cols-12">
           {/* -------- colonne gauche : prise + file d'attente -------- */}
-          <div className="border-b-2 border-ink lg:col-span-7 lg:border-b-0 lg:border-r-2">
+          <div className="border-b border-ink/10 lg:col-span-7 lg:border-b-0 lg:border-r">
             <div className="flex items-baseline justify-between border-b border-ink/25 px-5 py-3">
-              <h2 className="font-mono text-[11px] uppercase tracking-[0.2em]">01 · Prise de dépôt</h2>
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-mute tabular-nums">
+              <h2 className="text-[11px] tracking-[0.2em]">Vos fichiers</h2>
+              <span className="text-[11px] text-mute tabular-nums">
                 {items.length} fichier{items.length > 1 ? "s" : ""}
               </span>
             </div>
@@ -404,7 +374,7 @@ export default function HomePage() {
                   voulu.current = undefined;
                   if (e.dataTransfer.files?.length) addFiles(e.dataTransfer.files);
                 }}
-                className={`clip-docket relative flex flex-col items-center justify-center gap-3 border-2 border-dashed px-5 py-9 text-center transition ${
+                className={`rounded-2xl relative flex flex-col items-center justify-center gap-3 border-2 border-dashed px-5 py-9 text-center transition ${
                   dragging ? "border-fluo bg-fluo/10" : "border-ink/45 bg-paper-2/70"
                 }`}
               >
@@ -419,15 +389,15 @@ export default function HomePage() {
                   <path d="M38 6l12 12H38Z" fill="none" stroke="currentColor" strokeWidth="3" className="text-ink" />
                   <path d="M32 26v18M24 36l8 8 8-8" fill="none" stroke="currentColor" strokeWidth="3.4" className="text-fluo" strokeLinecap="square" />
                 </svg>
-                <p className="font-sans text-lg font-bold uppercase tracking-tight">
+                <p className="font-sans text-lg font-bold tracking-tight">
                   Glissez vos fichiers ici
                 </p>
-                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-mute">
+                <p className="text-[11px] text-mute">
                   ou plusieurs à la fois · résultat en ZIP
                 </p>
                 <button
                   onClick={() => ouvrir()}
-                  className="mt-1 border-2 border-ink bg-paper px-5 py-2.5 font-mono text-[12px] uppercase tracking-[0.16em] transition hover:bg-ink hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fluo"
+                  className="mt-1 border-2 border-ink bg-paper px-5 py-2.5 text-[12px] transition hover:bg-ink hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fluo"
                 >
                   Choisir un fichier
                 </button>
@@ -448,7 +418,7 @@ export default function HomePage() {
                 {items.length === 0 ? (
                   <figure className="relative overflow-hidden border border-ink/25">
                     <div className="h-28" />
-                    <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-paper via-paper/85 to-transparent px-4 pb-3 pt-8 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-2">
+                    <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-paper via-paper/85 to-transparent px-4 pb-3 pt-8 text-[11px] text-ink-2">
                       Aucun fichier en attente — le comptoir est prêt.
                     </figcaption>
                   </figure>
@@ -466,12 +436,12 @@ export default function HomePage() {
                           onClick={() => setSelected(it.id)}
                           className="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-fluo"
                         >
-                          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-mute tabular-nums">
+                          <span className="text-[10px] text-mute tabular-nums">
                             {String(idx + 1).padStart(2, "0")}
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold">{it.name}</span>
-                            <span className="block truncate font-mono text-[10px] uppercase tracking-[0.12em] text-mute">
+                            <span className="block truncate text-[10px] text-mute">
                               {it.typeLabel ?? "analyse en cours…"} · {prettySize(it.size)}
                             </span>
                           </span>
@@ -492,7 +462,7 @@ export default function HomePage() {
                         <button
                           onClick={() => setItems((p) => p.filter((x) => x.id !== it.id))}
                           aria-label={`Retirer ${it.name}`}
-                          className="shrink-0 px-1 font-mono text-sm text-mute transition hover:text-fluo"
+                          className="shrink-0 px-1 text-sm text-mute transition hover:text-fluo"
                         >
                           ✕
                         </button>
@@ -507,7 +477,7 @@ export default function HomePage() {
                   <button
                     onClick={convertAll}
                     disabled={pendingCount === 0}
-                    className="border-2 border-ink bg-ink px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-paper transition hover:bg-fluo hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
+                    className="border-2 border-ink bg-ink px-4 py-2.5 text-[11px] text-paper transition hover:bg-fluo hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     Tout convertir ({pendingCount})
                   </button>
@@ -515,7 +485,7 @@ export default function HomePage() {
                     <button
                       onClick={downloadZip}
                       disabled={zipBusy}
-                      className="border-2 border-ink px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] transition hover:bg-ink hover:text-paper disabled:opacity-50"
+                      className="border-2 border-ink px-4 py-2.5 text-[11px] transition hover:bg-ink hover:text-paper disabled:opacity-50"
                     >
                       {zipBusy ? "Compression…" : `Télécharger le ZIP (${doneCount})`}
                     </button>
@@ -525,7 +495,7 @@ export default function HomePage() {
                       setItems([]);
                       setSelected(null);
                     }}
-                    className="font-mono text-[11px] uppercase tracking-[0.14em] text-mute underline underline-offset-4 transition hover:text-fluo"
+                    className="text-[11px] text-mute underline underline-offset-4 transition hover:text-fluo"
                   >
                     Vider la file
                   </button>
@@ -537,8 +507,8 @@ export default function HomePage() {
           {/* -------- colonne droite : tableau des sortants -------- */}
           <div className="lg:col-span-5">
             <div className="flex items-baseline justify-between border-b border-ink/25 px-5 py-3">
-              <h2 className="font-mono text-[11px] uppercase tracking-[0.2em]">02 · Formats sortants</h2>
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-mute">
+              <h2 className="text-[11px] tracking-[0.2em]">Format de sortie</h2>
+              <span className="text-[11px] text-mute">
                 {active?.entree ? active.entree.toUpperCase() : "—"}
               </span>
             </div>
@@ -546,14 +516,14 @@ export default function HomePage() {
             {!active ? (
               <div className="flex min-h-[320px] flex-col items-center justify-center gap-2 px-6 text-center">
                 <span className="stamp text-[10px] text-mute">En attente</span>
-                <p className="mt-3 max-w-[30ch] font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-mute">
+                <p className="mt-3 max-w-[30ch] text-[11px] leading-relaxed text-mute">
                   Déposez un fichier : le bordereau s&apos;remplira avec les seules conversions possibles.
                 </p>
               </div>
             ) : (
               <div className="p-5">
                 <p className="truncate font-sans text-base font-bold">{active.name}</p>
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-mute">
+                <p className="text-[10px] text-mute">
                   {active.typeLabel ?? "analyse en cours…"}
                 </p>
 
@@ -585,23 +555,23 @@ export default function HomePage() {
                           on ? "bg-fluo text-white" : "hover:bg-paper-2"
                         }`}
                       >
-                        <span className={`font-mono text-[13px] font-semibold uppercase ${on ? "text-white" : "text-ink"}`}>
+                        <span className={`text-[13px] font-semibold ${on ? "text-white" : "text-ink"}`}>
                           {f.ext}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[13px]">{f.label}</span>
-                          <span className={`block font-mono text-[9px] uppercase tracking-[0.14em] ${on ? "text-white/80" : "text-mute"}`}>
+                          <span className={`block text-[9px] ${on ? "text-white/80" : "text-mute"}`}>
                             via {f.via}
                           </span>
                         </span>
-                        <span aria-hidden className={`font-mono text-sm ${on ? "text-white" : "text-mute"}`}>
+                        <span aria-hidden className={`text-sm ${on ? "text-white" : "text-mute"}`}>
                           {on ? "●" : "○"}
                         </span>
                       </button>
                     );
                   })}
                   {(active.formats ?? []).length === 0 && (
-                    <p className="px-3 py-4 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
+                    <p className="px-3 py-4 text-[11px] text-mute">
                       Analyse en cours…
                     </p>
                   )}
@@ -610,7 +580,7 @@ export default function HomePage() {
                 {/* progression */}
                 {(active.status === "conversion" || active.status === "fait") && (
                   <div className="mt-5">
-                    <div className="mb-1.5 flex items-baseline justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-mute">
+                    <div className="mb-1.5 flex items-baseline justify-between text-[10px] text-mute">
                       <span>{active.status === "fait" ? "Sortie imprimée" : "Conversion en cours"}</span>
                       <span className="tabular-nums text-ink">{active.progress}%</span>
                     </div>
@@ -651,27 +621,27 @@ export default function HomePage() {
                     <button
                       onClick={() => setChoosing(true)}
                       disabled={!active.target || active.status === "conversion" || active.status === "inspection"}
-                      className="border-2 border-ink bg-ink px-6 py-3 font-sans text-sm font-bold uppercase tracking-[0.06em] text-paper shadow-[6px_6px_0_var(--color-fluo)] transition hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0_var(--color-fluo)] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+                      className="border-2 border-ink bg-ink px-6 py-3 font-sans text-sm font-bold text-paper shadow-[6px_6px_0_var(--color-fluo)] transition hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0_var(--color-fluo)] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
                     >
                       {active.status === "conversion" ? "Conversion…" : "Convertir"}
                     </button>
                   ) : (
                     <button
                       onClick={() => active.result && download(active.result)}
-                      className="border-2 border-ink bg-fluo px-6 py-3 font-sans text-sm font-bold uppercase tracking-[0.06em] text-white shadow-[6px_6px_0_var(--color-ink)] transition hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0_var(--color-ink)]"
+                      className="border-2 border-ink bg-fluo px-6 py-3 font-sans text-sm font-bold text-white shadow-[6px_6px_0_var(--color-ink)] transition hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0_var(--color-ink)]"
                     >
                       Télécharger
                     </button>
                   )}
                   {active.result && (
-                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-mute tabular-nums">
+                    <span className="text-[11px] text-mute tabular-nums">
                       {active.result.name} · {prettySize(active.result.blob.size)}
                     </span>
                   )}
                 </div>
 
                 {active.status === "fait" && (
-                  <p className="clack mt-4 inline-block border-2 border-fluo px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-fluo">
+                  <p className="clack mt-4 inline-block border-2 border-fluo px-3 py-1.5 text-[10px] text-fluo">
                     Prêt à télécharger
                   </p>
                 )}
@@ -682,31 +652,31 @@ export default function HomePage() {
       </main>
 
       {/* ----------------------------- PIED ----------------------------- */}
-      <footer className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6">
+      <footer className="mx-auto max-w-[1100px] px-4 py-8 sm:px-6">
         <div className="grid gap-6 border-t-2 border-ink pt-5 sm:grid-cols-3">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-mute">Moteurs</p>
-            <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-ink-2">
+            <p className="text-[10px] text-mute">Moteurs</p>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-ink-2">
               LibreOffice headless · FFmpeg · Poppler (pdftoppm / pdftotext) · sharp · pdf-lib · SheetJS ·
               docx · PptxGenJS
             </p>
           </div>
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-mute">Sécurité</p>
-            <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-ink-2">
+            <p className="text-[10px] text-mute">Sécurité</p>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-ink-2">
               Type vérifié sur les octets · 50 Mo max · noms de fichiers remplacés par un identifiant
               aléatoire · purge automatique après 1 h · 30 conversions / 10 min par utilisateur
             </p>
           </div>
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-mute">Hors-ligne</p>
-            <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-ink-2">
+            <p className="text-[10px] text-mute">Hors-ligne</p>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-ink-2">
               Application installable (PWA) : l&apos;interface reste disponible sans réseau, les conversions
               nécessitent le serveur.
             </p>
           </div>
         </div>
-        <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.16em] text-mute">
+        <p className="mt-6 text-[10px] text-mute">
           AugusConversion — reprographie numérique · fichiers supprimés après 60 minutes
         </p>
       </footer>

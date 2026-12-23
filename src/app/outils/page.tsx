@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const OUTILS = [
   ["fusionner", "Fusionner des PDF"],
@@ -30,6 +30,12 @@ export default function Outils() {
   const [position, setPosition] = useState("bas-droite");
   const [etat, setEtat] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // outil choisi depuis la page d'accueil (/outils?o=...)
+  useEffect(() => {
+    const o = new URLSearchParams(window.location.search).get("o");
+    if (o && OUTILS.some(([v]) => v === o)) setOutil(o);
+  }, []);
 
   const lancer = async () => {
     setBusy(true);
@@ -71,18 +77,17 @@ export default function Outils() {
 
   return (
     <>
-      <div aria-hidden className="fond" />
       <main className="mx-auto max-w-3xl space-y-4 px-4 py-10">
         <a href="/" className="underline">← Retour à AugusConversion</a>
         <h1 className="text-3xl font-bold">Outils PDF</h1>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {OUTILS.map(([v, l]) => (
-            <button key={v} aria-pressed={outil === v} onClick={() => { setOutil(v); setEtat(""); setTexte(""); }} className={`border p-4 text-left font-bold ${outil === v ? "border-fluo bg-fluo text-white" : "border-ink/20 bg-white/95"}`}>
+            <button key={v} aria-pressed={outil === v} onClick={() => { setOutil(v); setEtat(""); setTexte(""); }} className={`border p-4 text-left font-bold ${outil === v ? "border-fluo bg-fluo text-white" : "border-ink/20 bg-white shadow-sm"}`}>
               {l}
             </button>
           ))}
         </div>
-        <div className="space-y-4 border-2 border-ink bg-paper/95 p-5">
+        <div className="space-y-4 rounded-2xl border border-ink/10 bg-white shadow-sm p-5">
           <label className="block font-bold">
             Fichiers PDF
             <input type="file" accept=".pdf" multiple onChange={(e) => setFiles((f) => [...f, ...Array.from(e.target.files ?? [])])} className={champ} />

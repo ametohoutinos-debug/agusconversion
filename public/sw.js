@@ -2,7 +2,7 @@
    Stratégie : navigations en réseau d'abord (repli sur le cache),
    assets statiques en cache d'abord, API toujours en direct. */
 
-const CACHE = "augusconversion-v3";
+const CACHE = "augusconversion-v8";
 const STATIC = ["/", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
