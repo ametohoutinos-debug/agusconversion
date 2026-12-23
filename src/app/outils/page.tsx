@@ -8,12 +8,26 @@ const OUTILS = [
   ["filigrane", "Ajouter un filigrane"],
   ["pivoter", "Pivoter d’un quart de tour"],
   ["numeroter", "Numéroter les pages"],
+  ["compresser", "Compresser un PDF"],
+  ["extraire", "Extraire des pages"],
+  ["supprimer", "Supprimer des pages"],
+  ["organiser", "Réorganiser les pages"],
+  ["proteger", "Protéger par mot de passe"],
+  ["deverrouiller", "Retirer un mot de passe connu"],
+  ["ocr", "OCR : lire le texte d’un scan"],
+  ["signer", "Signer avec une image"],
+  ["texte", "Ajouter du texte"],
+  ["recadrer", "Recadrer les marges"],
+  ["comparer", "Comparer deux PDF"],
 ];
 
 export default function Outils() {
   const [outil, setOutil] = useState("fusionner");
   const [files, setFiles] = useState<File[]>([]);
   const [texte, setTexte] = useState("");
+  const [image, setImage] = useState<File | null>(null);
+  const [page, setPage] = useState("1");
+  const [position, setPosition] = useState("bas-droite");
   const [etat, setEtat] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -24,6 +38,9 @@ export default function Outils() {
     form.append("outil", outil);
     form.append("texte", texte);
     files.forEach((f) => form.append("file", f));
+    if (image) form.append("image", image);
+    form.append("page", page);
+    form.append("position", position);
     try {
       const res = await fetch("/api/outils", { method: "POST", body: form });
       if (!res.ok) throw new Error((await res.json()).error);
@@ -40,21 +57,32 @@ export default function Outils() {
     setBusy(false);
   };
 
+  const saisie: Record<string, string> = {
+    filigrane: "Texte du filigrane",
+    extraire: "Pages à garder (ex. 1,3,5-7)",
+    supprimer: "Pages à supprimer (ex. 2,4)",
+    organiser: "Nouvel ordre (ex. 3,1,2)",
+    proteger: "Mot de passe",
+    deverrouiller: "Mot de passe actuel",
+    texte: "Texte à ajouter",
+    recadrer: "Marge à couper de chaque côté (en %)",
+  };
   const champ = "w-full border border-ink/30 bg-white p-3";
 
   return (
     <>
       <div aria-hidden className="fond" />
-      <main className="mx-auto max-w-xl space-y-4 px-4 py-10">
+      <main className="mx-auto max-w-3xl space-y-4 px-4 py-10">
         <a href="/" className="underline">← Retour à AugusConversion</a>
         <h1 className="text-3xl font-bold">Outils PDF</h1>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {OUTILS.map(([v, l]) => (
+            <button key={v} aria-pressed={outil === v} onClick={() => { setOutil(v); setEtat(""); setTexte(""); }} className={`border p-4 text-left font-bold ${outil === v ? "border-fluo bg-fluo text-white" : "border-ink/20 bg-white/95"}`}>
+              {l}
+            </button>
+          ))}
+        </div>
         <div className="space-y-4 border-2 border-ink bg-paper/95 p-5">
-          <label className="block font-bold">
-            Outil
-            <select value={outil} onChange={(e) => { setOutil(e.target.value); setEtat(""); }} className={champ}>
-              {OUTILS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-            </select>
-          </label>
           <label className="block font-bold">
             Fichiers PDF
             <input type="file" accept=".pdf" multiple onChange={(e) => setFiles((f) => [...f, ...Array.from(e.target.files ?? [])])} className={champ} />
@@ -65,11 +93,31 @@ export default function Outils() {
               <button onClick={() => setFiles([])} className="underline">Vider la liste</button>
             </div>
           )}
-          {outil === "filigrane" && (
+          {saisie[outil] && (
             <label className="block font-bold">
-              Texte du filigrane
-              <input value={texte} maxLength={40} onChange={(e) => setTexte(e.target.value)} className={champ} />
+              {saisie[outil]}
+              <input type={outil === "proteger" || outil === "deverrouiller" ? "password" : "text"} value={texte} maxLength={80} onChange={(e) => setTexte(e.target.value)} className={champ} />
             </label>
+          )}
+          {outil === "signer" && (
+            <label className="block font-bold">
+              Image de votre signature (PNG ou JPG)
+              <input type="file" accept="image/png,image/jpeg" onChange={(e) => setImage(e.target.files?.[0] ?? null)} className={champ} />
+            </label>
+          )}
+          {(outil === "signer" || outil === "texte") && (
+            <div className="grid grid-cols-2 gap-3">
+              <label className="font-bold">
+                Page
+                <input type="number" min={1} value={page} onChange={(e) => setPage(e.target.value)} className={champ} />
+              </label>
+              <label className="font-bold">
+                Position
+                <select value={position} onChange={(e) => setPosition(e.target.value)} className={champ}>
+                  {["haut", "milieu", "bas"].flatMap((v) => ["gauche", "centre", "droite"].map((h) => <option key={v + h} value={`${v}-${h}`}>{v} {h}</option>))}
+                </select>
+              </label>
+            </div>
           )}
           <button onClick={lancer} disabled={busy || !files.length} className="bg-ink px-6 py-3 font-bold text-paper disabled:opacity-40">
             Lancer

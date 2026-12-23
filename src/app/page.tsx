@@ -378,7 +378,7 @@ export default function HomePage() {
         </div>
 
         <a href="/outils" className="mb-10 block border-2 border-ink bg-ink p-4 text-lg font-bold text-paper">
-          Outils PDF : fusionner, diviser, filigrane, pivoter, numéroter
+          Tous les outils PDF : fusionner, compresser, diviser, protéger…
         </a>
 
         <div className="grid border-2 border-ink bg-paper/95 lg:grid-cols-12">

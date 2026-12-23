@@ -16,6 +16,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libreoffice-calc \
     ffmpeg \
     poppler-utils \
+    ghostscript \
+    qpdf \
+    tesseract-ocr \
+    tesseract-ocr-fra \
     fonts-liberation \
     fonts-dejavu-core \
     ca-certificates \
