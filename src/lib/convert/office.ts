@@ -96,3 +96,31 @@ export async function officeToPdf(buffer: Buffer, inExt: string): Promise<Buffer
     await fs.rm(dir, { recursive: true, force: true });
   }
 }
+
+/** PDF → PowerPoint modifiable : LibreOffice recrée les zones de texte et les images. */
+export async function pdfToPptxEditable(pdf: Buffer): Promise<Buffer> {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "atelier-pptx-"));
+  try {
+    const src = path.join(dir, "source.pdf");
+    await fs.writeFile(src, pdf);
+    await withOffice(() =>
+      run(
+        "soffice",
+        [
+          "--headless", "--norestore", "--nolockcheck", "--nodefault", "--nologo",
+          `-env:UserInstallation=file://${path.join(dir, "profile")}`,
+          "--infilter=impress_pdf_import",
+          "--convert-to", "pptx",
+          "--outdir", dir,
+          src,
+        ],
+        { timeoutMs: 90000, cwd: dir }
+      )
+    );
+    return await fs.readFile(path.join(dir, "source.pptx")).catch(() => {
+      throw new ConversionError("La création du PowerPoint a échoué pour ce fichier.", 422);
+    });
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+}

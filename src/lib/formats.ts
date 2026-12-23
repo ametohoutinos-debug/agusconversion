@@ -205,7 +205,7 @@ export function outputsFor(kind: Kind): OutputOption[] {
     case "word":
       return [
         { ext: "pdf", label: "PDF — document imprimable", via: "LibreOffice" },
-        { ext: "pptx", label: "PowerPoint — une page = une diapositive (image)", via: "LibreOffice + PptxGenJS" },
+        { ext: "pptx", label: "PowerPoint — diapositives modifiables", via: "LibreOffice" },
         { ext: "xlsx", label: "Excel — tableau reconstruit", via: "LibreOffice + Poppler" },
       ];
     case "slides":
@@ -218,7 +218,7 @@ export function outputsFor(kind: Kind): OutputOption[] {
       return [
         { ext: "pdf", label: "PDF — tableau imprimable", via: "LibreOffice / pdf-lib" },
         { ext: "docx", label: "Word — texte du tableau", via: "LibreOffice + Poppler" },
-        { ext: "pptx", label: "PowerPoint — une page = une diapositive (image)", via: "LibreOffice + Poppler" },
+        { ext: "pptx", label: "PowerPoint — diapositives modifiables", via: "LibreOffice + Poppler" },
         { ext: "csv", label: "CSV — valeurs séparées par des virgules", via: "SheetJS" },
         { ext: "xlsx", label: "XLSX — classeur Excel", via: "SheetJS" },
       ];
@@ -232,7 +232,7 @@ export function outputsFor(kind: Kind): OutputOption[] {
     case "pdf":
       return [
         { ext: "docx", label: "DOCX — texte rétabli en Word", via: "Poppler + docx" },
-        { ext: "pptx", label: "PPTX — une image par diapositive", via: "Poppler + PptxGenJS" },
+        { ext: "pptx", label: "PPTX — diapositives modifiables", via: "LibreOffice" },
         { ext: "xlsx", label: "XLSX — tableau reconstruit", via: "Poppler + SheetJS" },
         { ext: "jpg", label: "JPEG — une page = une image", via: "Poppler" },
         { ext: "png", label: "PNG — une page = une image", via: "Poppler" },

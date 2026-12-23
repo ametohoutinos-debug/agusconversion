@@ -377,6 +377,10 @@ export default function HomePage() {
           ))}
         </div>
 
+        <a href="/outils" className="mb-10 block border-2 border-ink bg-ink p-4 text-lg font-bold text-paper">
+          Outils PDF : fusionner, diviser, filigrane, pivoter, numéroter
+        </a>
+
         <div className="grid border-2 border-ink bg-paper/95 lg:grid-cols-12">
           {/* -------- colonne gauche : prise + file d'attente -------- */}
           <div className="border-b-2 border-ink lg:col-span-7 lg:border-b-0 lg:border-r-2">

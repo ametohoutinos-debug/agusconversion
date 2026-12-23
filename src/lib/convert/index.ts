@@ -7,9 +7,9 @@ import {
 } from "../formats";
 import { htmlToText, textToPdf, tableToPdf } from "./docs";
 import { imageConvert, imageToPdf } from "./images";
-import { pdfToDocx, pdfToImageZip, pdfToPptx, pdfToText, pdfToXlsx } from "./frompdf";
+import { pdfToDocx, pdfToImageZip, pdfToText, pdfToXlsx } from "./frompdf";
 import { convertMedia } from "./media";
-import { officeToPdf } from "./office";
+import { officeToPdf, pdfToPptxEditable } from "./office";
 import { sheetToCsv, sheetToPdf, sheetToXlsx } from "./sheets";
 
 export interface ConvertOutput {
@@ -66,7 +66,7 @@ export async function convert(
       // Word et PowerPoint passent d'abord par un PDF, puis vers le format demandé.
       const pdf = (await officeToPdf(buffer, detection.ext)) as Buffer;
       if (target === "docx") return { output: out(await pdfToDocx(pdf), "docx"), detection };
-      if (target === "pptx") return { output: out(await pdfToPptx(pdf, base), "pptx"), detection };
+      if (target === "pptx") return { output: out(await pdfToPptxEditable(pdf), "pptx"), detection };
       if (target === "xlsx") return { output: out(await pdfToXlsx(pdf), "xlsx"), detection };
       return { output: out(pdf, "pdf"), detection };
     }
@@ -76,7 +76,7 @@ export async function convert(
       if (target === "xlsx") return { output: out(sheetToXlsx(buffer, detection.ext), "xlsx"), detection };
       const pdf = (await sheetToPdf(buffer, detection.ext, base)) as Buffer;
       if (target === "docx") return { output: out(await pdfToDocx(pdf), "docx"), detection };
-      if (target === "pptx") return { output: out(await pdfToPptx(pdf, base), "pptx"), detection };
+      if (target === "pptx") return { output: out(await pdfToPptxEditable(pdf), "pptx"), detection };
       return { output: out(pdf, "pdf"), detection };
     }
 
@@ -87,7 +87,7 @@ export async function convert(
 
     case "pdf": {
       if (target === "docx") return { output: out(await pdfToDocx(buffer), "docx"), detection };
-      if (target === "pptx") return { output: out(await pdfToPptx(buffer, base), "pptx"), detection };
+      if (target === "pptx") return { output: out(await pdfToPptxEditable(buffer), "pptx"), detection };
       if (target === "xlsx") return { output: out(await pdfToXlsx(buffer), "xlsx"), detection };
       const res = await pdfToImageZip(buffer, target as "jpg" | "png" | "webp", base);
       return { output: { buffer: res.buffer, ext: res.ext, mime: res.ext === "zip" ? "application/zip" : MIME_BY_EXT[res.ext] }, detection };
