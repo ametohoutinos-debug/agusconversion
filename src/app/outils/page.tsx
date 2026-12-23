@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LOCAUX, traiter } from "@/lib/local";
 
 const OUTILS = [
+  ["images", "Images en PDF"],
   ["fusionner", "Fusionner des PDF"],
   ["diviser", "Diviser un PDF (une page par fichier)"],
   ["filigrane", "Ajouter un filigrane"],
@@ -35,6 +37,7 @@ export default function Outils() {
   useEffect(() => {
     const o = new URLSearchParams(window.location.search).get("o");
     if (o && OUTILS.some(([v]) => v === o)) setOutil(o);
+    navigator.serviceWorker?.register("/sw.js").catch(() => {});
   }, []);
 
   const lancer = async () => {
@@ -48,12 +51,21 @@ export default function Outils() {
     form.append("page", page);
     form.append("position", position);
     try {
-      const res = await fetch("/api/outils", { method: "POST", body: form });
-      if (!res.ok) throw new Error((await res.json()).error);
-      const url = URL.createObjectURL(await res.blob());
+      let blob: Blob;
+      let ext: string;
+      if (LOCAUX.includes(outil)) {
+        ({ blob, ext } = await traiter(outil, files, { texte, image, page, position }));
+      } else {
+        if (!navigator.onLine) throw new Error("Cet outil a besoin d’une connexion Internet.");
+        const res = await fetch("/api/outils", { method: "POST", body: form });
+        if (!res.ok) throw new Error((await res.json()).error);
+        blob = await res.blob();
+        ext = res.headers.get("X-Output-Ext") ?? "pdf";
+      }
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `augusconversion-${outil}.${res.headers.get("X-Output-Ext")}`;
+      a.download = `augusconversion-${outil}.${ext}`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       setEtat("Terminé : le fichier est téléchargé.");
@@ -82,15 +94,16 @@ export default function Outils() {
         <h1 className="text-3xl font-bold">Outils PDF</h1>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {OUTILS.map(([v, l]) => (
-            <button key={v} aria-pressed={outil === v} onClick={() => { setOutil(v); setEtat(""); setTexte(""); }} className={`border p-4 text-left font-bold ${outil === v ? "border-fluo bg-fluo text-white" : "border-ink/20 bg-white shadow-sm"}`}>
+            <button key={v} aria-pressed={outil === v} onClick={() => { setOutil(v); setEtat(""); setTexte(""); setFiles([]); }} className={`border p-4 text-left font-bold ${outil === v ? "border-fluo bg-fluo text-white" : "border-ink/20 bg-white shadow-sm"}`}>
               {l}
+              <span className="mt-1 block text-xs font-normal opacity-70">{LOCAUX.includes(v) ? "Sans connexion" : "En ligne"}</span>
             </button>
           ))}
         </div>
         <div className="space-y-4 rounded-2xl border border-ink/10 bg-white shadow-sm p-5">
           <label className="block font-bold">
-            Fichiers PDF
-            <input type="file" accept=".pdf" multiple onChange={(e) => setFiles((f) => [...f, ...Array.from(e.target.files ?? [])])} className={champ} />
+            Fichiers
+            <input type="file" accept={outil === "images" ? "image/*" : ".pdf"} multiple onChange={(e) => setFiles((f) => [...f, ...Array.from(e.target.files ?? [])])} className={champ} />
           </label>
           {files.length > 0 && (
             <div className="text-sm">

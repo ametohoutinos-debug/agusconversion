@@ -56,12 +56,11 @@ const OUTILS = [
   { de: "PDF", vers: "PowerPoint", ext: "pptx", accept: ".pdf" },
   { de: "Excel", vers: "PDF", ext: "pdf", accept: ".xls,.xlsx,.ods,.csv" },
   { de: "PDF", vers: "Excel", ext: "xlsx", accept: ".pdf" },
-  { de: "Image", vers: "PDF", ext: "pdf", accept: "image/*" },
   { de: "PDF", vers: "JPG", ext: "jpg", accept: ".pdf" },
 ];
 
 const AUTRES = [
-  ["fusionner", "Fusionner PDF"], ["diviser", "Diviser PDF"], ["compresser", "Compresser PDF"],
+  ["images", "Image → PDF"], ["fusionner", "Fusionner PDF"], ["diviser", "Diviser PDF"], ["compresser", "Compresser PDF"],
   ["ocr", "OCR PDF"], ["signer", "Signer PDF"], ["texte", "Ajouter du texte"],
   ["filigrane", "Filigrane"], ["pivoter", "Pivoter PDF"], ["numeroter", "Numéroter les pages"],
   ["extraire", "Extraire des pages"], ["supprimer", "Supprimer des pages"], ["organiser", "Réorganiser PDF"],
