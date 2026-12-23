@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#f4efe5"/>
+  <!-- feuille pliée, encre orange décalée (hors-registre) -->
+  <g transform="translate(14 14)">
+    <path d="M136 96h176l72 72v248H136Z" fill="#ff4d1c"/>
+  </g>
+  <path d="M122 82h176l72 72v248H122Z" fill="#16130f"/>
+  <path d="M298 82l72 72h-72Z" fill="#f4efe5"/>
+  <!-- double flèche de conversion -->
+  <path d="M172 232h140v26l52-44-52-44v26H172Z" fill="#f4efe5"/>
+  <path d="M340 306H200v-26l-52 44 52 44v-26h140Z" fill="#ff4d1c"/>
+</svg>
